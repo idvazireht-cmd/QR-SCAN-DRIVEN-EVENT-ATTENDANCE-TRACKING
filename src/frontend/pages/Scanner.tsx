@@ -229,9 +229,16 @@ const Scanner = () => {
   // Check if user has officer role access (including super_admin)
   useEffect(() => {
     const checkAccess = async () => {
-      // If userRole is still loading (null but user exists), wait
-      if (user && userRole === null) {
-        // Don't set access yet, wait for role to load
+      // First check if user logged in via PIN (stored in sessionStorage)
+      const officerRole = sessionStorage.getItem("officerRole");
+      if (officerRole === "rotc_officer" || officerRole === "usc_officer") {
+        setHasAccess(true);
+        return;
+      }
+
+      // Then check userRole from context (for officers logged in with password)
+      if (userRole === "rotc_officer" || userRole === "usc_officer" || userRole === "super_admin") {
+        setHasAccess(true);
         return;
       }
 
@@ -240,13 +247,7 @@ const Scanner = () => {
         return;
       }
 
-      // First check context role (faster, already loaded)
-      if (userRole === "super_admin" || userRole === "rotc_officer" || userRole === "usc_officer") {
-        setHasAccess(true);
-        return;
-      }
-
-      // Fallback: Check database for role
+      // Finally, check database directly as fallback
       const { data, error } = await supabase
         .from("user_roles")
         .select("role")
