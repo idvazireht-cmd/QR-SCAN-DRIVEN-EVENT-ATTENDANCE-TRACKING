@@ -225,34 +225,13 @@ const Reports = () => {
       }
     });
 
-    // Determine status based on event sessions and attendance
+    // Determine status - Complete if student has at least one complete session (time_in AND time_out)
     grouped.forEach((student) => {
-      let isComplete = true;
+      const hasMorningComplete = !!(student.amTimeIn && student.amTimeOut);
+      const hasAfternoonComplete = !!(student.pmTimeIn && student.pmTimeOut);
 
-      // Check morning session if event has one
-      if (hasMorningSession) {
-        if (!student.amTimeIn || !student.amTimeOut) {
-          isComplete = false;
-        }
-      }
-
-      // Check afternoon session if event has one
-      if (hasAfternoonSession) {
-        if (!student.pmTimeIn || !student.pmTimeOut) {
-          isComplete = false;
-        }
-      }
-
-      // If event has no sessions defined, just check if they have any time_in and time_out
-      if (!hasMorningSession && !hasAfternoonSession) {
-        if (student.amTimeIn && student.amTimeOut) {
-          isComplete = true;
-        } else if (student.pmTimeIn && student.pmTimeOut) {
-          isComplete = true;
-        } else {
-          isComplete = false;
-        }
-      }
+      // Complete if at least one session is fully done
+      const isComplete = hasMorningComplete || hasAfternoonComplete;
 
       student.status = isComplete ? "Complete" : "Incomplete";
     });
