@@ -127,7 +127,7 @@ const DailyPinManagement = () => {
             .eq("role", "rotc_officer")
             .eq("valid_date", formData.valid_date)
             .eq("event_id", formData.event_id);
-          
+
           if (updateError) {
             console.error("ROTC PIN update error:", updateError);
             throw new Error(`Failed to create/update PIN for ROTC: ${updateError.message}`);
@@ -147,7 +147,7 @@ const DailyPinManagement = () => {
             .eq("role", "usc_officer")
             .eq("valid_date", formData.valid_date)
             .eq("event_id", formData.event_id);
-          
+
           if (updateError) {
             console.error("USC PIN update error:", updateError);
             throw new Error(`Failed to create/update PIN for USC: ${updateError.message}`);
@@ -219,9 +219,9 @@ const DailyPinManagement = () => {
         <div>
           <h1 className="text-3xl font-bold text-primary flex items-center gap-2">
             <Key className="h-8 w-8 text-accent" />
-            Daily PIN Management
+            Event PIN Management
           </h1>
-          <p className="text-muted-foreground">Create and manage daily security PINs for officers per day and event</p>
+          <p className="text-muted-foreground">Create and manage event PINs for officers</p>
         </div>
       </motion.div>
 
@@ -235,10 +235,10 @@ const DailyPinManagement = () => {
           <CardHeader className="bg-accent/5">
             <CardTitle className="flex items-center gap-2 text-2xl">
               <Plus className="h-6 w-6 text-accent" />
-              Create Daily PIN
+              Create Event PIN
             </CardTitle>
             <CardDescription className="text-base">
-              Create a PIN for all officers (ROTC Staff and USC Council) for a specific date and event. PIN is valid for one day only.
+              Create a PIN for all officers (ROTC Staff and USC Council) for a specific event. Officers use this PIN to access the scanner.
             </CardDescription>
           </CardHeader>
           <CardContent>

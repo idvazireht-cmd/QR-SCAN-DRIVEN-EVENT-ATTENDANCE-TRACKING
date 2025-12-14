@@ -436,6 +436,53 @@ const Scanner = () => {
     } catch (error) {
       const errorMessage = error instanceof Error ? error.message : "Failed to record attendance";
 
+      // Check if this is an "Already timed in" error - show it as info, not error
+      if (errorMessage.toLowerCase().includes("already timed in") ||
+        errorMessage.toLowerCase().includes("already completed")) {
+
+        // Try to fetch the existing attendance record to show the original time
+        try {
+          const { data: existingRecord } = await supabase
+            .from("attendance_records")
+            .select("time_in, time_out")
+            .eq("student_id", student.id)
+            .eq("event_id", selectedEvent.id)
+            .eq("time_period", timePeriod)
+            .order("time_in", { ascending: false })
+            .limit(1)
+            .maybeSingle();
+
+          const originalTime = existingRecord?.time_in
+            ? format(new Date(existingRecord.time_in), "h:mm:ss a")
+            : null;
+
+          const periodLabel = timePeriod === "morning" ? "AM" : "PM";
+          const infoMessage = originalTime
+            ? `Already Timed In at ${originalTime}`
+            : `Already Timed In for ${periodLabel} Session`;
+
+          setScanResult({
+            success: true, // Show as success/info, not error
+            student: {
+              name: student.name,
+              studentId: student.student_id,
+              department: student.department,
+              program: student.program,
+            },
+            message: infoMessage,
+            timestamp: existingRecord?.time_in
+              ? format(new Date(existingRecord.time_in), "MMMM d, yyyy 'at' h:mm:ss a")
+              : undefined,
+          });
+
+          toast.info(`${student.name} - ${infoMessage}`);
+          setTimeout(() => setScanResult(null), 3000);
+          return;
+        } catch {
+          // If fetching fails, show the original error message
+        }
+      }
+
       // Show toast with the actual error for debugging
       toast.error(errorMessage);
       console.error("Attendance recording error:", error);
