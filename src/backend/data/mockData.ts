@@ -62,10 +62,10 @@ export const mockEvents: Event[] = [
 
 // Mock attendance records
 export const mockAttendance: AttendanceRecord[] = [
-  { id: '1', studentId: '1', eventId: '1', timeIn: new Date(Date.now() - 3600000), timeOut: null, status: 'present' },
-  { id: '2', studentId: '2', eventId: '1', timeIn: new Date(Date.now() - 3500000), timeOut: null, status: 'present' },
-  { id: '3', studentId: '4', eventId: '1', timeIn: new Date(Date.now() - 3400000), timeOut: null, status: 'present' },
-  { id: '4', studentId: '7', eventId: '1', timeIn: new Date(Date.now() - 3300000), timeOut: new Date(Date.now() - 1800000), status: 'left' },
+  { id: '1', studentId: '1', eventId: '1', timeIn: new Date(Date.now() - 3600000), timeOut: null, status: 'Incomplete' },
+  { id: '2', studentId: '2', eventId: '1', timeIn: new Date(Date.now() - 3500000), timeOut: null, status: 'Incomplete' },
+  { id: '3', studentId: '4', eventId: '1', timeIn: new Date(Date.now() - 3400000), timeOut: null, status: 'Incomplete' },
+  { id: '4', studentId: '7', eventId: '1', timeIn: new Date(Date.now() - 3300000), timeOut: new Date(Date.now() - 1800000), status: 'Completed' },
 ];
 
 
