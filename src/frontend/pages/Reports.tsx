@@ -201,7 +201,7 @@ const Reports = () => {
           amTimeOut: null,
           pmTimeIn: null,
           pmTimeOut: null,
-          status: record.status,
+          status: "Incomplete", // Default to Incomplete
         });
       }
 
@@ -219,9 +219,9 @@ const Reports = () => {
         consolidated.pmTimeIn = timeIn;
         if (timeOut) consolidated.pmTimeOut = timeOut;
       }
-
-      // Update status if any record shows "left"
-      if (record.status === "Completed") {
+      // Update status based on time_out presence (works regardless of DB status value)
+      // If student has timed out (time_out exists), they are Completed
+      if (record.time_out) {
         consolidated.status = "Completed";
       }
     });
