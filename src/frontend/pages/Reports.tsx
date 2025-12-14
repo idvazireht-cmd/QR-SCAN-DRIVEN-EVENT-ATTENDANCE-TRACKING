@@ -219,9 +219,9 @@ const Reports = () => {
         consolidated.pmTimeIn = timeIn;
         if (timeOut) consolidated.pmTimeOut = timeOut;
       }
-      // Update status based on time_out presence (works regardless of DB status value)
+      // Update status based on time_out presence
       // If student has timed out (time_out exists), they are Completed
-      if (record.time_out) {
+      if (record.time_out && record.time_out !== null) {
         consolidated.status = "Completed";
       }
     });
