@@ -229,12 +229,24 @@ const Scanner = () => {
   // Check if user has officer role access (including super_admin)
   useEffect(() => {
     const checkAccess = async () => {
+      // If userRole is still loading (null but user exists), wait
+      if (user && userRole === null) {
+        // Don't set access yet, wait for role to load
+        return;
+      }
+
       if (!user) {
         setHasAccess(false);
         return;
       }
 
-      // Check if user has rotc_officer, usc_officer, or super_admin role
+      // First check context role (faster, already loaded)
+      if (userRole === "super_admin" || userRole === "rotc_officer" || userRole === "usc_officer") {
+        setHasAccess(true);
+        return;
+      }
+
+      // Fallback: Check database for role
       const { data, error } = await supabase
         .from("user_roles")
         .select("role")
@@ -251,16 +263,11 @@ const Scanner = () => {
       if (data) {
         setHasAccess(true);
       } else {
-        // Also check userRole from context as fallback (for super_admin)
-        if (userRole === "super_admin") {
-          setHasAccess(true);
-        } else {
-          setHasAccess(false);
-          toast.error("Access denied. You no longer have officer privileges.");
-          setTimeout(() => {
-            navigate("/");
-          }, 2000);
-        }
+        setHasAccess(false);
+        toast.error("Access denied. You no longer have officer privileges.");
+        setTimeout(() => {
+          navigate("/");
+        }, 2000);
       }
     };
 
