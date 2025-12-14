@@ -221,8 +221,8 @@ const Reports = () => {
       }
 
       // Update status if any record shows "left"
-      if (record.status === "left") {
-        consolidated.status = "left";
+      if (record.status === "Completed") {
+        consolidated.status = "Completed";
       }
     });
 
@@ -348,7 +348,7 @@ const Reports = () => {
                           <TableCell>{record.pmTimeIn || "-"}</TableCell>
                           <TableCell>{record.pmTimeOut || "-"}</TableCell>
                           <TableCell>
-                            {record.status === "left" ? (
+                            {record.status === "Completed" ? (
                               <span className="px-2 py-1 rounded text-xs bg-destructive/10 text-destructive">
                                 {record.status}
                               </span>

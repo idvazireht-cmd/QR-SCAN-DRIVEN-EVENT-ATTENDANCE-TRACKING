@@ -17,24 +17,24 @@ const Dashboard = () => {
   const { userRole, user } = useAuth();
   const staffName = user?.email?.split("@")[0] || sessionStorage.getItem("staffName") || "Staff Member";
   const isSuperAdmin = userRole === "super_admin";
-  
+
   // State for current time (updates every second)
   const [currentTime, setCurrentTime] = useState(new Date());
-  
+
   // Update time every second
   useEffect(() => {
     const timer = setInterval(() => {
       setCurrentTime(new Date());
     }, 1000);
-    
+
     return () => clearInterval(timer);
   }, []);
-  
+
   // Fetch real data
   const { data: events = [], isLoading: eventsLoading } = useEvents();
   const { data: activeEvent, isLoading: activeEventLoading } = useActiveEvent();
   const { data: attendanceRecords = [], isLoading: attendanceLoading } = useAttendanceByEvent(activeEvent?.id || null);
-  
+
   // Fetch all attendance records for all events (for Event Status section)
   const { data: allAttendanceRecords = [] } = useQuery({
     queryKey: ["all-attendance"],
@@ -42,12 +42,12 @@ const Dashboard = () => {
       const { data, error } = await supabase
         .from("attendance_records")
         .select("id, event_id, student_id");
-      
+
       if (error) throw error;
       return data || [];
     },
   });
-  
+
   // State for real-time updates (initialized from queries, updated by subscriptions)
   const [realtimeEvents, setRealtimeEvents] = useState(events);
   const [realtimeActiveEvent, setRealtimeActiveEvent] = useState(activeEvent);
@@ -93,7 +93,7 @@ const Dashboard = () => {
   // Set up real-time subscriptions
   useEffect(() => {
     const activeEventId = activeEvent?.id;
-    
+
     // Subscribe to events table changes
     const eventsChannel: RealtimeChannel = supabase
       .channel("events-changes")
@@ -111,7 +111,7 @@ const Dashboard = () => {
             const updatedEvent = payload.new as any;
             setRealtimeEvents((prev) => {
               const filtered = prev.filter((e) => e.id !== updatedEvent.id);
-              return [updatedEvent, ...filtered].sort((a, b) => 
+              return [updatedEvent, ...filtered].sort((a, b) =>
                 new Date(b.date).getTime() - new Date(a.date).getTime()
               );
             });
@@ -141,7 +141,7 @@ const Dashboard = () => {
         (payload) => {
           console.log("Attendance change received:", payload);
           const record = payload.new || payload.old;
-          
+
           // Update active event attendance
           if (activeEventId && record?.event_id === activeEventId) {
             if (payload.eventType === "INSERT") {
@@ -170,7 +170,7 @@ const Dashboard = () => {
               return [...prev, { id: newRecord.id, event_id: newRecord.event_id, student_id: newRecord.student_id }];
             });
           } else if (payload.eventType === "DELETE") {
-            setRealtimeAllAttendance((prev) => 
+            setRealtimeAllAttendance((prev) =>
               prev.filter((r: any) => r.id !== payload.old.id)
             );
           }
@@ -186,7 +186,7 @@ const Dashboard = () => {
 
   // Calculate stats from real data - count unique students, not total records
   const currentAttendance = useMemo(() => {
-    const presentRecords = realtimeAttendance.filter((a) => a.status === "present");
+    const presentRecords = realtimeAttendance.filter((a) => a.status === "Incomplete");
     const uniqueStudentIds = new Set(
       presentRecords.map((a) => a.student_id || a.students?.student_id).filter(Boolean)
     );
@@ -203,7 +203,7 @@ const Dashboard = () => {
   // Get active event (use realtimeActiveEvent if available, otherwise fall back to activeEvent from query)
   // Also check events list as a fallback in case the query didn't find it
   const displayActiveEvent = realtimeActiveEvent || activeEvent || realtimeEvents.find(e => e.status === "active");
-  
+
   const stats = [
     {
       title: "Active Event",
@@ -368,7 +368,7 @@ const Dashboard = () => {
                     eventRecords.map((a: any) => a.student_id).filter(Boolean)
                   );
                   const eventAttendance = uniqueStudentIds.size;
-                  
+
                   return (
                     <div
                       key={event.id}
@@ -390,8 +390,8 @@ const Dashboard = () => {
                             event.status === "active"
                               ? "default"
                               : event.status === "completed"
-                              ? "secondary"
-                              : "outline"
+                                ? "secondary"
+                                : "outline"
                           }
                           className={
                             event.status === "active"

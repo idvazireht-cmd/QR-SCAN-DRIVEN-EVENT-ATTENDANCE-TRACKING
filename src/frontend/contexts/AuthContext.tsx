@@ -175,6 +175,9 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
       sessionStorage.setItem("officerPin", pin);
       sessionStorage.setItem("officerRole", role);
 
+      // IMPORTANT: Also set the userRole state so sidebar and scanner access work
+      setUserRole(role);
+
       // Try to get event_id from PIN (handle gracefully if function doesn't exist)
       try {
         // Use type assertion since function may not be in types yet

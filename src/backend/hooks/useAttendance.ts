@@ -9,7 +9,7 @@ export interface AttendanceRecord {
   event_id: string;
   time_in: string;
   time_out: string | null;
-  status: "present" | "left";
+  status: "Incomplete" | "Completed";
   time_period?: "morning" | "afternoon";
   created_at: string;
   students?: {

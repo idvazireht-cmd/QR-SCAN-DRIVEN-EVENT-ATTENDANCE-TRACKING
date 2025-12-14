@@ -13,7 +13,7 @@ export interface AttendanceRecord {
   eventId: string;
   timeIn: Date;
   timeOut: Date | null;
-  status: 'present' | 'left';
+  status: 'Incomplete' | 'Completed';
 }
 
 export interface Event {
