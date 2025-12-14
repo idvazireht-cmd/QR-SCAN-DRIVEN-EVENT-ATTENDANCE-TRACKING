@@ -171,6 +171,10 @@ const Reports = () => {
 
   // Group attendance records by student, combining AM and PM
   const consolidatedAttendance = useMemo(() => {
+    const event = events?.find((e) => e.id === selectedEvent);
+    const hasMorningSession = !!(event?.am_in_start || event?.am_out_start);
+    const hasAfternoonSession = !!(event?.pm_in_start || event?.pm_out_start);
+
     const grouped = new Map<string, {
       student_id: string;
       name: string;
@@ -201,7 +205,7 @@ const Reports = () => {
           amTimeOut: null,
           pmTimeIn: null,
           pmTimeOut: null,
-          status: "Incomplete", // Default to Incomplete
+          status: "Incomplete",
         });
       }
 
@@ -219,14 +223,42 @@ const Reports = () => {
         consolidated.pmTimeIn = timeIn;
         if (timeOut) consolidated.pmTimeOut = timeOut;
       }
-      // Update status: If student has any time_out, they are Completed
-      if (timeOut) {
-        consolidated.status = "Completed";
+    });
+
+    // Determine status based on event sessions and attendance
+    grouped.forEach((student) => {
+      let isComplete = true;
+
+      // Check morning session if event has one
+      if (hasMorningSession) {
+        if (!student.amTimeIn || !student.amTimeOut) {
+          isComplete = false;
+        }
       }
+
+      // Check afternoon session if event has one
+      if (hasAfternoonSession) {
+        if (!student.pmTimeIn || !student.pmTimeOut) {
+          isComplete = false;
+        }
+      }
+
+      // If event has no sessions defined, just check if they have any time_in and time_out
+      if (!hasMorningSession && !hasAfternoonSession) {
+        if (student.amTimeIn && student.amTimeOut) {
+          isComplete = true;
+        } else if (student.pmTimeIn && student.pmTimeOut) {
+          isComplete = true;
+        } else {
+          isComplete = false;
+        }
+      }
+
+      student.status = isComplete ? "Complete" : "Incomplete";
     });
 
     return Array.from(grouped.values());
-  }, [attendanceData]);
+  }, [attendanceData, events, selectedEvent]);
 
   const selectedEventData = events?.find((e) => e.id === selectedEvent);
   const attendanceCount = consolidatedAttendance.length;
@@ -347,12 +379,12 @@ const Reports = () => {
                           <TableCell>{record.pmTimeIn || "-"}</TableCell>
                           <TableCell>{record.pmTimeOut || "-"}</TableCell>
                           <TableCell>
-                            {record.status === "Completed" ? (
-                              <span className="px-2 py-1 rounded text-xs bg-destructive/10 text-destructive">
+                            {record.status === "Complete" ? (
+                              <span className="px-2 py-1 rounded text-xs bg-success/10 text-success">
                                 {record.status}
                               </span>
                             ) : (
-                              <span className="px-2 py-1 rounded text-xs bg-success/10 text-success">
+                              <span className="px-2 py-1 rounded text-xs bg-destructive/10 text-destructive">
                                 {record.status}
                               </span>
                             )}

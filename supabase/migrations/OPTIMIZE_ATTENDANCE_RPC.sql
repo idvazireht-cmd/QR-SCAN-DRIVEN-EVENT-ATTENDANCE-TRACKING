@@ -85,7 +85,7 @@ BEGIN
 
     -- Insert Time In
     INSERT INTO attendance_records (student_id, event_id, time_period, status, time_in)
-    VALUES (p_student_id, p_event_id, p_time_period, 'Incomplete', v_now)
+    VALUES (p_student_id, p_event_id, p_time_period, 'present', v_now)
     RETURNING * INTO v_new_record;
     
     RETURN jsonb_build_object('success', true, 'message', 'Time In Recorded', 'data', to_jsonb(v_new_record));
@@ -98,20 +98,21 @@ BEGIN
 
        -- Update Time Out
        UPDATE attendance_records
-       SET time_out = v_now, status = 'Completed'
+       SET time_out = v_now, status = 'left'
        WHERE id = v_existing_record.id
        RETURNING * INTO v_new_record;
        
        RETURN jsonb_build_object('success', true, 'message', 'Time Out Recorded', 'data', to_jsonb(v_new_record));
     ELSE
-       -- No Time In found. Auto-create "Completed" record
+       -- No Time In found. Auto-create "Left" record (Strict one-time scan rule applied here?)
+       -- As per previous logic: allow it, but mark time_in as 1 min ago or p_time_in_override
        
        INSERT INTO attendance_records (student_id, event_id, time_period, status, time_in, time_out)
        VALUES (
           p_student_id, 
           p_event_id, 
           p_time_period, 
-          'Completed', 
+          'left', 
           COALESCE(p_time_in_override, v_now - interval '1 minute'),
           v_now
        )
